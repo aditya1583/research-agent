@@ -2,10 +2,16 @@
 AI Research & Advisory Agent — Built with LangGraph
 =====================================================
 An autonomous multi-agent system that automates the research and
-drafting phase of enterprise Req for evidence responses.
+drafting phase of enterprise drafting phase of enterprise RFP and RFI responses.
 
 PROBLEM:
 
+    Responding to an enterprise or RFP means answering
+    50-200 technical questions on architecture, security, compliance,
+    and pricing. This typically takes a team of architects, product
+    managers, and engineers several weeks per response, most of it
+    spent gathering evidence and drafting it into a structured deliverable
+    
     This agent automates the heavy lifting: it decomposes a topic,
     gathers supporting evidence, synthesizes findings, drafts a
     structured report, and self-evaluates quality before handing
