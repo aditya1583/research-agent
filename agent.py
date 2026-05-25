@@ -1,25 +1,45 @@
 """
 AI Research & Advisory Agent — Built with LangGraph
 =====================================================
-This is the main entry point. It assembles the graph and runs the agent.
+An autonomous multi-agent system that automates the research and
+drafting phase of enterprise RFP/RFI responses.
 
-ARCHITECTURE OVERVIEW:
+PROBLEM:
+    Responding to a government or enterprise RFP means answering
+    50-200 technical questions on architecture, security, compliance,
+    and pricing. Today this takes a team of architects, product
+    managers, and engineers several weeks per response, most of it
+    spent gathering evidence from documentation and prior responses
+    and drafting it into a structured deliverable.
+
+    This agent automates the heavy lifting: it decomposes a topic,
+    gathers supporting evidence, synthesizes findings, drafts a
+    structured report, and self-evaluates quality before handing
+    off to a human reviewer.
+
+ARCHITECTURE:
     START → Planner → Researcher → Analyzer → Writer → Quality Check
                 ↑                                           |
                 └───────── retry (if quality < 0.7) ────────┘
 
-INTERVIEW TALKING POINT:
-"This agent implements multiple patterns in one system:
-- Plan-then-Execute (Planner creates research questions)
-- ReAct (Researcher adapts based on search results)
-- Chain-of-Thought (Analyzer reasons step-by-step)
-- LLM-as-Judge (Quality checker evaluates output)
-- Orchestrator-Worker (smart model plans, could use cheaper models for execution)
-- Guardrails (max retries, quality threshold, tool validation)
+    - Planner       decomposes the topic into sub-questions
+    - Researcher    gathers evidence via tool calling (Tavily)
+    - Analyzer      synthesizes findings (themes, gaps, contradictions)
+    - Writer        produces a structured report
+    - Quality Check scores the output; routes back to Planner if
+                    below threshold, capped at 3 retries
 
-The graph-based architecture makes it easy to add new nodes,
-modify routing logic, or insert human-in-the-loop approval
-at any edge without restructuring the entire system."
+DESIGN NOTES:
+    - State is a schema-enforced TypedDict; reducers control how each
+      field accumulates across iterations.
+    - Each node makes its own LLM call, so the system is model-agnostic.
+      Reasoning-heavy nodes can use frontier models while lighter nodes
+      use cheaper models to optimize cost.
+    - The retry cap and quality threshold act as guardrails against
+      runaway loops.
+    - The graph structure allows new nodes, modified routing, or
+      human-in-the-loop approval to be inserted at any edge without
+      restructuring the system.
 
 SETUP:
     1. cp .env.example .env
